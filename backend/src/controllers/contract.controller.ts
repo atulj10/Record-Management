@@ -1,69 +1,55 @@
-import { Request, Response, NextFunction } from "express";
+import { asyncHandler } from "../utils/asyncHandler";
+import { successResponse } from "../utils/apiResponse";
+import { queryNumber, queryString } from "../utils/query";
 import { contractService } from "../services/contract.service";
-import { contractSchema } from "../types";
 
-export const contractController = {
-  async getAll(_req: Request, res: Response, next: NextFunction) {
-    try {
-      const contracts = await contractService.getAll();
-      res.json({ success: true, data: contracts });
-    } catch (error) {
-      next(error);
-    }
-  },
+export const listContracts = asyncHandler(async (req, res) => {
+  const result = await contractService.listContracts(req.user!.organizationId, {
+    page: queryNumber(req.query.page),
+    limit: queryNumber(req.query.limit),
+    search: queryString(req.query.search),
+    status: queryString(req.query.status),
+    customerId: queryString(req.query.customerId),
+    dateFrom: queryString(req.query.dateFrom),
+    dateTo: queryString(req.query.dateTo),
+    sortBy: queryString(req.query.sortBy),
+    sortOrder: queryString(req.query.sortOrder),
+  });
+  res.json(
+    successResponse("Contracts fetched successfully.", result.data, result.pagination)
+  );
+});
 
-  async getById(req: Request, res: Response, next: NextFunction) {
-    try {
-      const contract = await contractService.getById(req.params.id);
-      if (!contract) {
-        return res.status(404).json({ success: false, message: "Contract not found" });
-      }
-      res.json({ success: true, data: contract });
-    } catch (error) {
-      next(error);
-    }
-  },
+export const getContractById = asyncHandler(async (req, res) => {
+  const contract = await contractService.getContractById(
+    req.user!.organizationId,
+    req.params.id
+  );
+  res.json(successResponse("Contract fetched successfully.", contract));
+});
 
-  async create(req: Request, res: Response, next: NextFunction) {
-    try {
-      const parsed = contractSchema.safeParse(req.body);
-      if (!parsed.success) {
-        return res.status(400).json({
-          success: false,
-          message: "Validation failed",
-          errors: parsed.error.flatten().fieldErrors,
-        });
-      }
-      const contract = await contractService.create(parsed.data);
-      res.status(201).json({ success: true, data: contract });
-    } catch (error) {
-      next(error);
-    }
-  },
+export const createContract = asyncHandler(async (req, res) => {
+  const contract = await contractService.createContract(req.user!, req.body);
+  res.status(201).json(successResponse("Contract created successfully.", contract));
+});
 
-  async update(req: Request, res: Response, next: NextFunction) {
-    try {
-      const parsed = contractSchema.partial().safeParse(req.body);
-      if (!parsed.success) {
-        return res.status(400).json({
-          success: false,
-          message: "Validation failed",
-          errors: parsed.error.flatten().fieldErrors,
-        });
-      }
-      const contract = await contractService.update(req.params.id, parsed.data);
-      res.json({ success: true, data: contract });
-    } catch (error) {
-      next(error);
-    }
-  },
+export const updateContract = asyncHandler(async (req, res) => {
+  const contract = await contractService.updateContract(
+    req.user!,
+    req.params.id,
+    req.body
+  );
+  res.json(successResponse("Contract updated successfully.", contract));
+});
 
-  async delete(req: Request, res: Response, next: NextFunction) {
-    try {
-      await contractService.softDelete(req.params.id);
-      res.json({ success: true, message: "Contract deleted" });
-    } catch (error) {
-      next(error);
-    }
-  },
-};
+export const deleteContract = asyncHandler(async (req, res) => {
+  await contractService.deleteContract(req.user!, req.params.id);
+  res.json(
+    successResponse("Contract deleted successfully.", { id: req.params.id })
+  );
+});
+
+export const restoreContract = asyncHandler(async (req, res) => {
+  const contract = await contractService.restoreContract(req.user!, req.params.id);
+  res.json(successResponse("Contract restored successfully.", contract));
+});

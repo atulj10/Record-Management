@@ -1,12 +1,12 @@
 import dotenv from "dotenv";
+
 dotenv.config();
 
 import app from "./app";
+import { env } from "./config/env";
 
-const PORT = process.env.PORT || 5000;
-
-const server = app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+const server = app.listen(env.PORT, () => {
+  console.log(`Server running on port ${env.PORT}`);
 });
 
 process.on("unhandledRejection", (err: Error) => {

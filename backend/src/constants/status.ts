@@ -1,0 +1,11 @@
+export const CONTRACT_STATUS = {
+  ACTIVE: "ACTIVE",
+  EXPIRED: "EXPIRED",
+  CANCELLED: "CANCELLED",
+} as const;
+
+export const CONTRACT_ITEM_STATUS = {
+  ACTIVE: "ACTIVE",
+  REMOVED: "REMOVED",
+  EXPIRED: "EXPIRED",
+} as const;
