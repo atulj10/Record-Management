@@ -1,37 +1,38 @@
-import { Menu, Search, User } from "lucide-react";
-import { APP_NAME } from "@/constants";
+import { Building2 } from "lucide-react";
 
-interface NavbarProps {
-  onMenuToggle: () => void;
-}
+import { useAuth } from "@/context/AuthContext";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 
-export function Navbar({ onMenuToggle }: NavbarProps) {
+export function Navbar() {
+  const { user, organization } = useAuth();
+
   return (
-    <header className="flex h-14 items-center justify-between border-b bg-card px-4">
-      <div className="flex items-center gap-3">
-        <button
-          onClick={onMenuToggle}
-          className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground lg:hidden"
-        >
-          <Menu className="h-5 w-5" />
-        </button>
-        <h1 className="text-lg font-semibold text-foreground hidden sm:block">
-          {APP_NAME}
-        </h1>
+    <header className="flex h-14 shrink-0 items-center justify-between border-b bg-background px-4 sm:px-6">
+      <div className="flex min-w-0 items-center gap-2">
+        <Building2 className="h-5 w-5 shrink-0 text-muted-foreground" />
+        {organization ? (
+          <span className="truncate text-sm font-semibold">
+            {organization.name}
+          </span>
+        ) : (
+          <Skeleton className="h-4 w-40" />
+        )}
       </div>
 
-      <div className="flex items-center gap-4">
-        <div className="relative hidden md:block">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <input
-            type="text"
-            placeholder="Search..."
-            className="h-9 rounded-lg border bg-muted/50 pl-9 pr-4 text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary"
-          />
-        </div>
-        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary">
-          <User className="h-4 w-4" />
-        </div>
+      <div className="flex min-w-0 items-center gap-3">
+        {user ? (
+          <>
+            <div className="hidden min-w-0 flex-col items-end sm:flex">
+              <span className="max-w-56 truncate text-sm font-medium">
+                {user.email}
+              </span>
+            </div>
+            <Badge variant="outline">{user.role}</Badge>
+          </>
+        ) : (
+          <Skeleton className="h-5 w-24" />
+        )}
       </div>
     </header>
   );

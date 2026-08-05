@@ -1,49 +1,107 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { contractService } from "@/services/contract";
-import type { CreateContractPayload } from "@/services/contract";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-export function useContracts() {
+import { getErrorMessage } from "@/api/axios";
+import {
+  contractApi,
+  type ContractListParams,
+  type CreateContractPayload,
+  type UpdateContractPayload,
+} from "@/api/contract.api";
+import { queryKeys } from "@/constants";
+import { toast } from "@/components/ui/toast";
+
+export function useContracts(params: ContractListParams) {
   return useQuery({
-    queryKey: ["contracts"],
-    queryFn: () => contractService.getAll(),
+    queryKey: queryKeys.contracts.list(params),
+    queryFn: () => contractApi.list(params),
   });
 }
 
 export function useContract(id: string) {
   return useQuery({
-    queryKey: ["contracts", id],
-    queryFn: () => contractService.getById(id),
-    enabled: !!id,
+    queryKey: queryKeys.contracts.detail(id),
+    queryFn: () => contractApi.detail(id),
+    enabled: Boolean(id),
   });
 }
 
 export function useCreateContract() {
   const queryClient = useQueryClient();
+
   return useMutation({
-    mutationFn: (data: CreateContractPayload) => contractService.create(data),
+    mutationFn: (payload: CreateContractPayload) => contractApi.create(payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["contracts"] });
+      toast({ title: "Contract created successfully." });
+      queryClient.invalidateQueries({ queryKey: queryKeys.contracts.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.customers.all });
+    },
+    onError: (error) => {
+      toast({
+        title: "Unable to create contract.",
+        description: getErrorMessage(error),
+        variant: "error",
+      });
     },
   });
 }
 
 export function useUpdateContract() {
   const queryClient = useQueryClient();
+
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: Partial<CreateContractPayload> }) =>
-      contractService.update(id, data),
+    mutationFn: ({ id, data }: { id: string; data: UpdateContractPayload }) =>
+      contractApi.update(id, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["contracts"] });
+      toast({ title: "Contract updated successfully." });
+      queryClient.invalidateQueries({ queryKey: queryKeys.contracts.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.customers.all });
+    },
+    onError: (error) => {
+      toast({
+        title: "Unable to update contract.",
+        description: getErrorMessage(error),
+        variant: "error",
+      });
     },
   });
 }
 
 export function useDeleteContract() {
   const queryClient = useQueryClient();
+
   return useMutation({
-    mutationFn: contractService.delete,
+    mutationFn: (id: string) => contractApi.delete(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["contracts"] });
+      toast({ title: "Contract deleted successfully." });
+      queryClient.invalidateQueries({ queryKey: queryKeys.contracts.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.customers.all });
+    },
+    onError: (error) => {
+      toast({
+        title: "Unable to delete contract.",
+        description: getErrorMessage(error),
+        variant: "error",
+      });
+    },
+  });
+}
+
+export function useRestoreContract() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => contractApi.restore(id),
+    onSuccess: () => {
+      toast({ title: "Contract restored successfully." });
+      queryClient.invalidateQueries({ queryKey: queryKeys.contracts.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.customers.all });
+    },
+    onError: (error) => {
+      toast({
+        title: "Unable to restore contract.",
+        description: getErrorMessage(error),
+        variant: "error",
+      });
     },
   });
 }

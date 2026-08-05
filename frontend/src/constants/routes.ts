@@ -1,6 +1,15 @@
 export const ROUTES = {
-  HOME: "/",
-  DASHBOARD: "/",
+  LOGIN: "/login",
+  REGISTER: "/register",
+  ORGANIZATION: "/organization",
   CUSTOMERS: "/customers",
+  CUSTOMER_DETAILS: (id: string) => `/customers/${id}`,
+  SERVICES: "/services",
   CONTRACTS: "/contracts",
+  CONTRACT_NEW: "/contracts/new",
+  CONTRACT_DETAILS: (id: string) => `/contracts/${id}`,
+  CONTRACT_EDIT: (id: string) => `/contracts/${id}/edit`,
+  UPCOMING_RENEWALS: "/upcoming-renewals",
+  USERS: "/users",
+  NOT_FOUND: "*",
 } as const;

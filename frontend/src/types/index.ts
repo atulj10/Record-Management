@@ -1,49 +1,149 @@
 export interface ApiResponse<T> {
   success: boolean;
   message: string;
-  data?: T;
+  data: T;
+  pagination?: Pagination;
+}
+
+export interface ApiFailure {
+  success: boolean;
+  message: string;
+  errors?: Record<string, string>;
+}
+
+export interface Pagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface PaginatedData<T> {
+  data: T[];
+  pagination: Pagination;
+}
+
+export type Role = "OWNER" | "ADMIN" | "EMPLOYEE";
+
+export interface Organization {
+  id: string;
+  name: string;
+  abbreviation: string;
+  email: string;
+  phone: string | null;
+  address: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export interface User {
+  id: string;
+  organization_id: string;
+  name: string;
+  email: string;
+  role: Role;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
 }
 
 export interface Customer {
   id: string;
+  organization_id: string;
   name: string;
-  phone?: string;
-  email?: string;
-  address?: string;
-  notes?: string;
-  isDeleted: boolean;
-  createdAt: string;
-  updatedAt: string;
+  email: string | null;
+  phone: string | null;
+  address: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+  contracts?: Contract[];
 }
 
-export interface ContractItem {
+export interface CustomerBrief {
   id: string;
-  contractId: string;
-  machineName: string;
-  procedure: string;
-  quantity: number;
-  unitPrice: number;
-  totalPrice: number;
-  createdAt: string;
-  updatedAt: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+}
+
+export interface Service {
+  id: string;
+  organization_id: string;
+  name: string;
+  description: string | null;
+  color: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
 }
 
 export interface Contract {
   id: string;
-  customerId: string;
-  contractNumber: string;
-  startDate: string;
-  endDate: string;
+  contract_number: string;
+  organization_id: string;
+  customer_id: string;
+  start_date: string;
+  end_date: string;
   status: string;
-  renewedFromContractId?: string;
-  subtotal: number;
-  gstPercentage: number;
-  gstAmount: number;
-  grandTotal: number;
-  notes?: string;
-  isDeleted: boolean;
-  createdAt: string;
-  updatedAt: string;
-  customer?: Customer;
+  total: number;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+  customer?: CustomerBrief;
   items?: ContractItem[];
 }
+
+export interface ContractBrief {
+  id: string;
+  contract_number: string;
+  status: string;
+}
+
+export interface ContractItem {
+  id: string;
+  contract_id: string;
+  service_id: string;
+  item_name: string;
+  unit_price: number;
+  quantity: number;
+  total: number;
+  issue_date: string;
+  renewal_date: string;
+  status: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+  contract?: ContractBrief;
+  service?: Service;
+}
+
+export interface AuthResponse {
+  token: string;
+  user: User;
+  organization: Organization;
+}
+
+export interface LoginPayload {
+  email: string;
+  password: string;
+}
+
+export interface RegisterPayload {
+  organizationName: string;
+  abbreviation: string;
+  ownerName: string;
+  email: string;
+  password: string;
+}
+
+export interface UpdateOrganizationPayload {
+  name?: string;
+  abbreviation?: string;
+  email?: string;
+  phone?: string | null;
+  address?: string | null;
+}
+
+export type SortOrder = "asc" | "desc";
