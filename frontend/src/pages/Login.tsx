@@ -5,8 +5,7 @@ import { z } from "zod";
 import { Loader2 } from "lucide-react";
 
 import { AuthShell } from "./auth/AuthShell";
-import { TextField } from "@/components/forms/TextField";
-import { Button } from "@/components/ui/button";
+import { FloatingField } from "@/components/forms/FloatingField";
 import { useLogin } from "@/hooks/useAuth";
 import { ROUTES } from "@/constants";
 
@@ -32,36 +31,39 @@ export function LoginPage() {
   };
 
   return (
-    <AuthShell title="Welcome back" subtitle="Sign in to manage your records.">
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
-        <TextField
+    <AuthShell title="Welcome Back" subtitle="Sign in to manage your records.">
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className="flex flex-col items-center gap-[35px]"
+        noValidate
+      >
+        <FloatingField
           name="email"
           control={form.control}
           label="Email"
           type="email"
-          placeholder="you@example.com"
           required
           autoComplete="email"
         />
-        <TextField
+        <FloatingField
           name="password"
           control={form.control}
           label="Password"
           type="password"
-          placeholder="Your password"
           required
           autoComplete="current-password"
         />
-        <Button type="submit" className="w-full" disabled={login.isPending}>
-          {login.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-          {login.isPending ? "Signing in..." : "Sign in"}
-        </Button>
+        <button type="submit" className="auth-enter" disabled={login.isPending}>
+          {login.isPending ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            "Sign in"
+          )}
+        </button>
       </form>
-      <p className="mt-4 text-center text-sm text-muted-foreground">
+      <p className="auth-switch">
         New organization?{" "}
-        <Link to={ROUTES.REGISTER} className="font-medium text-primary hover:underline">
-          Create an account
-        </Link>
+        <Link to={ROUTES.REGISTER}>Create an account</Link>
       </p>
     </AuthShell>
   );
