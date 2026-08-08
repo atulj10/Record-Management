@@ -9,6 +9,7 @@ const envSchema = z.object({
     .default("development"),
   PORT: z.coerce.number().int().positive().default(5000),
   DATABASE_URL: z.string().min(1, "DATABASE_URL is required."),
+  DIRECT_URL: z.string().min(1, "DIRECT_URL is required."),
   JWT_SECRET: z.string().min(1, "JWT_SECRET is required."),
   JWT_EXPIRES_IN: z.string().min(1, "JWT_EXPIRES_IN is required.").default("7d"),
 });
