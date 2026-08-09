@@ -81,7 +81,7 @@ model Service {
 
 model Contract {
   id              String   @id @default(uuid())
-  contract_number String   @unique
+  contract_number String
   organization_id String
   customer_id     String
   start_date      DateTime
@@ -96,6 +96,7 @@ model Contract {
   customer     Customer     @relation(fields: [customer_id], references: [id], onDelete: Cascade)
   items        ContractItem[]
 
+  @@unique([organization_id, contract_number])
   @@index([organization_id])
   @@index([customer_id])
   @@index([status])
