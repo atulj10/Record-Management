@@ -61,7 +61,7 @@ export function Sidebar() {
       >
         {!collapsed ? (
           <span className="truncate text-base font-bold tracking-tight">
-            AERB Manager
+            Record Manager
           </span>
         ) : null}
         <button
@@ -100,7 +100,7 @@ export function Sidebar() {
         ))}
       </nav>
 
-      <div className="border-t p-2">
+      <div className=" p-2">
         <button
           type="button"
           onClick={handleLogout}

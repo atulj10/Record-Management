@@ -55,7 +55,7 @@ export function CustomersPage() {
       sortable: true,
       render: (row) => truncateId(row.id),
     },
-    { key: "name", header: "Name", sortable: true },
+    { key: "name", header: "Name", render: (row) => row.name ?? "-" ,sortable: true },
     { key: "email", header: "Email", render: (row) => row.email ?? "-" },
     { key: "phone", header: "Phone", render: (row) => row.phone ?? "-" },
     ...(canManage
