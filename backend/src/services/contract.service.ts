@@ -209,72 +209,75 @@ export const contractService = {
       ...(input.status ? { status: input.status } : {}),
     };
 
-    return prisma.$transaction(async (tx) => {
-      if (input.items) {
-        await validateServices(
-          actor.organizationId,
-          input.items.map((item) => item.serviceId),
-          tx
-        );
+    await prisma.$transaction(
+      async (tx) => {
+        if (input.items) {
+          await validateServices(
+            actor.organizationId,
+            input.items.map((item) => item.serviceId),
+            tx
+          );
 
-        const existingItems = await tx.contractItem.findMany({
-          where: { contract_id: id, deleted_at: null },
-          select: { id: true },
-        });
-        const existingIds = new Set(existingItems.map((item) => item.id));
+          const existingItems = await tx.contractItem.findMany({
+            where: { contract_id: id, deleted_at: null },
+            select: { id: true },
+          });
+          const existingIds = new Set(existingItems.map((item) => item.id));
+          const keepIds: string[] = [];
 
-        for (const item of input.items) {
-          const total = item.quantity * item.unitPrice;
-          if (item.id) {
-            if (!existingIds.has(item.id)) {
-              throw new BadRequestError(
-                `Item ${item.id} does not belong to this contract.`
-              );
+          for (const item of input.items) {
+            const total = item.quantity * item.unitPrice;
+            if (item.id) {
+              if (!existingIds.has(item.id)) {
+                throw new BadRequestError(
+                  `Item ${item.id} does not belong to this contract.`
+                );
+              }
+              keepIds.push(item.id);
+              await tx.contractItem.update({
+                where: { id: item.id },
+                data: {
+                  service_id: item.serviceId,
+                  item_name: item.itemName,
+                  unit_price: item.unitPrice,
+                  quantity: item.quantity,
+                  total,
+                  issue_date: item.issueDate,
+                  renewal_date: item.renewalDate,
+                  ...(item.status ? { status: item.status } : {}),
+                },
+              });
+            } else {
+              const created = await tx.contractItem.create({
+                data: {
+                  contract_id: id,
+                  service_id: item.serviceId,
+                  item_name: item.itemName,
+                  unit_price: item.unitPrice,
+                  quantity: item.quantity,
+                  total,
+                  issue_date: item.issueDate,
+                  renewal_date: item.renewalDate,
+                  status: item.status ?? CONTRACT_ITEM_STATUS.ACTIVE,
+                },
+              });
+              keepIds.push(created.id);
             }
-            await tx.contractItem.update({
-              where: { id: item.id },
-              data: {
-                service_id: item.serviceId,
-                item_name: item.itemName,
-                unit_price: item.unitPrice,
-                quantity: item.quantity,
-                total,
-                issue_date: item.issueDate,
-                renewal_date: item.renewalDate,
-                ...(item.status ? { status: item.status } : {}),
-              },
-            });
-          } else {
-            await tx.contractItem.create({
-              data: {
-                contract_id: id,
-                service_id: item.serviceId,
-                item_name: item.itemName,
-                unit_price: item.unitPrice,
-                quantity: item.quantity,
-                total,
-                issue_date: item.issueDate,
-                renewal_date: item.renewalDate,
-                status: item.status ?? CONTRACT_ITEM_STATUS.ACTIVE,
-              },
-            });
           }
+
+          await contractRepository.softDeleteItemsNotIn(id, keepIds, tx);
         }
 
-        const keepIds = input.items
-          .map((item) => item.id)
-          .filter((itemId): itemId is string => Boolean(itemId));
-        await contractRepository.softDeleteItemsNotIn(id, keepIds, tx);
-      }
+        await recalculateContractTotal(id, tx);
 
-      await recalculateContractTotal(id, tx);
+        if (Object.keys(contractData).length > 0) {
+          await contractRepository.update(id, contractData, tx);
+        }
+      },
+      { timeout: 15000 }
+    );
 
-      if (Object.keys(contractData).length > 0) {
-        await contractRepository.update(id, contractData, tx);
-      }
-
-      return contractRepository.findById(id, actor.organizationId, tx);
-    });
+    return contractRepository.findById(id, actor.organizationId);
   },
 
   async deleteContract(actor: AuthContext, id: string) {

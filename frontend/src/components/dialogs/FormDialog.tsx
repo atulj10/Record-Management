@@ -47,7 +47,14 @@ export function FormDialog({
           if (loading) event.preventDefault();
         }}
       >
-        <form onSubmit={onSubmit} noValidate>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            onSubmit(event);
+          }}
+          noValidate
+        >
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
             {description ? (

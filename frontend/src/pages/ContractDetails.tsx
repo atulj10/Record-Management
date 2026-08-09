@@ -55,6 +55,18 @@ export function ContractDetailsPage() {
 
   const contract = contractQuery.data;
 
+  const isSaving =
+    contractQuery.isRefetching ||
+    updateContractItem.isPending ||
+    deleteContractItem.isPending ||
+    deleteContract.isPending;
+
+  const savingLabel = deleteContract.isPending
+    ? "Deleting contract..."
+    : deleteContractItem.isPending
+      ? "Deleting item..."
+      : "Saving item...";
+
   const itemColumns: DataTableColumn<ContractItem>[] = [
     {
       key: "service",
@@ -112,6 +124,7 @@ export function ContractDetailsPage() {
         status: draft.status,
       },
     });
+    await contractQuery.refetch();
   };
 
   const handleDeleteContract = async () => {
@@ -213,6 +226,7 @@ export function ContractDetailsPage() {
             id: deleteItemTarget.id,
             contractId: id,
           });
+          await contractQuery.refetch();
           setDeleteItemTarget(null);
         }}
       />
@@ -225,6 +239,16 @@ export function ContractDetailsPage() {
         loading={deleteContract.isPending}
         onConfirm={handleDeleteContract}
       />
+
+      {isSaving ? (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-background/70 backdrop-blur-sm"
+          role="status"
+          aria-live="polite"
+        >
+          <LoadingSpinner label={savingLabel} />
+        </div>
+      ) : null}
     </div>
   );
 }
