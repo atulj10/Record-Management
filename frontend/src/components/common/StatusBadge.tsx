@@ -3,9 +3,9 @@ import { Badge, type BadgeProps } from "@/components/ui/badge";
 type BadgeVariant = NonNullable<BadgeProps["variant"]>;
 
 const STATUS_VARIANTS: Record<string, BadgeVariant> = {
-  ACTIVE: "success",
-  EXPIRED: "info",
-  CANCELLED: "violet",
+  ACTIVE: "active",
+  EXPIRED: "expired",
+  CANCELLED: "cancelled",
   REMOVED: "warning",
   OWNER: "success",
   ADMIN: "violet",

@@ -33,7 +33,7 @@ export function ColorField<T extends FieldValues>({
 
   return (
     <FieldWrapper
-      // label={label}
+      label={label}
       htmlFor={name}
       required={required}
       error={fieldState.error?.message}

@@ -19,6 +19,9 @@ const badgeVariants = cva(
         warning: "border-transparent bg-muted text-muted-foreground",
         info: "border-transparent bg-secondary text-secondary-foreground",
         violet: "border border-border bg-background text-foreground",
+        active: "border-transparent bg-[#059669]/15 text-[#059669]",
+        expired: "border-transparent bg-[#d97706]/15 text-[#d97706]",
+        cancelled: "border-transparent bg-[#e11d48]/15 text-[#e11d48]",
       },
     },
     defaultVariants: {
