@@ -4,11 +4,11 @@ type BadgeVariant = NonNullable<BadgeProps["variant"]>;
 
 const STATUS_VARIANTS: Record<string, BadgeVariant> = {
   ACTIVE: "success",
-  EXPIRED: "secondary",
-  CANCELLED: "destructive",
+  EXPIRED: "info",
+  CANCELLED: "violet",
   REMOVED: "warning",
-  OWNER: "violet",
-  ADMIN: "info",
+  OWNER: "success",
+  ADMIN: "violet",
   EMPLOYEE: "secondary",
 };
 

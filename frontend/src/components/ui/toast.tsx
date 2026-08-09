@@ -35,9 +35,9 @@ const ICONS: Record<ToastVariant, typeof Info> = {
 };
 
 const ICON_COLORS: Record<ToastVariant, string> = {
-  success: "text-emerald-500",
-  error: "text-destructive",
-  info: "text-blue-500",
+  success: "text-foreground",
+  error: "text-foreground",
+  info: "text-muted-foreground",
 };
 
 export function Toaster() {

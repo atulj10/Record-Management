@@ -44,6 +44,7 @@ export function LoginPage() {
           type="email"
           required
           autoComplete="email"
+          className="w-full"
         />
         <FloatingField
           name="password"
@@ -52,6 +53,7 @@ export function LoginPage() {
           type="password"
           required
           autoComplete="current-password"
+          className="w-full"
         />
         <button type="submit" className="auth-enter" disabled={login.isPending}>
           {login.isPending ? (
